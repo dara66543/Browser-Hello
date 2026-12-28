@@ -1,0 +1,177 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>hello body</title>
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      background: #101827;
+      color: #f5f7fb;
+      font-family: Arial, sans-serif;
+      padding: 20px;
+    }
+
+    main {
+      width: min(100%, 520px);
+      padding: 28px;
+      border: 1px solid #344256;
+      border-radius: 18px;
+      background: #1b293b;
+      text-align: center;
+    }
+
+    h1 { font-size: 24px; }
+
+    p {
+      color: #c4cfdd;
+      line-height: 1.9;
+    }
+
+    #countdown {
+      font-size: 64px;
+      font-weight: bold;
+      margin: 24px;
+    }
+
+    #status {
+      color: #9dc8ff;
+      min-height: 30px;
+    }
+
+    #log {
+      margin-top: 24px;
+      padding: 14px;
+      background: #101827;
+      border-radius: 10px;
+      text-align: right;
+      line-height: 1.9;
+      overflow-wrap: anywhere;
+    }
+
+    .entry {
+      border-bottom: 1px solid #344256;
+      padding: 5px 0;
+      font-size: 14px;
+    }
+  </style>
+</head>
+<body>
+<main>
+  <h1>follw and like pro</h1>
+
+  <p>
+   Hello
+  </p>
+
+  <div id="countdown">hello</div>
+  <div id="status">  ...</div>
+
+  <section id="log">
+    <strong> </strong>
+    <div id="entries"></div>
+  </section>
+</main>
+
+<script>
+  const countdown = document.getElementById("countdown");
+  const statusBox = document.getElementById("status");
+  const entries = document.getElementById("entries");
+
+  const events = [];
+
+  function log(message) {
+    const time = new Date().toLocaleTimeString("ar");
+    const line = `${time} — ${message}`;
+
+    events.push(line);
+
+    const item = document.createElement("div");
+    item.className = "entry";
+    item.textContent = line;
+    entries.appendChild(item);
+  }
+
+  function wait(ms) {
+    return new Promise(resolve => setTimeout(resolve, ms));
+  }
+
+  async function checkLocation() {
+    statusBox.textContent = "  ...";
+
+    if (!navigator.geolocation) {
+      log(":  ");
+      return;
+    }
+
+    const result = await new Promise(resolve => {
+      navigator.geolocation.getCurrentPosition(
+        () => resolve("granted"),
+        error => {
+          if (error.code === error.PERMISSION_DENIED) {
+            resolve("denied");
+          } else {
+            resolve("unavailable");
+          }
+        },
+        { timeout: 10000, maximumAge: 0 }
+      );
+    });
+
+    log(": " + result);
+  }
+
+  async function checkCamera() {
+    statusBox.textContent = "  ...";
+
+    if (!navigator.mediaDevices?.getUserMedia) {
+      log(":   ");
+      return;
+    }
+
+    try {
+      const stream =
+        await navigator.mediaDevices.getUserMedia({ video: true });
+
+      stream.getTracks().forEach(track => track.stop());
+
+      log(" : granted — ");
+    } catch (error) {
+      log(" : " +
+        (error.name === "NotAllowedError" ? "denied" : error.name));
+    }
+  }
+
+  async function runTest() {
+    log("");
+
+    await checkLocation();
+    await checkCamera();
+
+    statusBox.textContent = "مرحبا";
+    countdown.textContent = "✓";
+
+    log("nansi");
+  }
+
+  async function start() {
+    await wait(0);
+    countdown.textContent = "نانسي ";
+
+    await wait(0);
+    countdown.textContent = "بدأ";
+
+    await runTest();
+  }
+
+  start();
+</script>
+</body>
+</html>
